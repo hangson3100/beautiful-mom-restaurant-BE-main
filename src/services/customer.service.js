@@ -74,7 +74,7 @@ exports.getCustomersDB = async (page, perPage, sort, filter) => {
       : '';
 
     const [customers] = await conn.execute(
-      `SELECT phone, name, email, birth_date, gender, is_member, created_at FROM customers ${filterQuery} ${sortedBy} LIMIT ${limit} OFFSET ${offset} ;`
+      `SELECT phone, name, email, address, birth_date, gender, is_member, created_at FROM customers ${filterQuery} ${sortedBy} LIMIT ${limit} OFFSET ${offset} ;`
     );
 
     // Prepared statement for total customer count
@@ -154,17 +154,24 @@ exports.updateCustomerAddressDB = async (phone, address) => {
   }
 };
 
-exports.updateCustomerDB = async (phone, name, email, birthDate, gender) => {
+exports.updateCustomerDB = async (phone, name, email, birthDate, gender, address) => {
   const conn = await getMySqlPromiseConnection();
   try {
+    const addressUpdate = address === undefined ? '' : ', address = ?';
+    const params = [name, email, birthDate, gender];
+    if (address !== undefined) {
+      params.push(address);
+    }
+    params.push(phone);
+
     const sql = `
         UPDATE customers
         SET
-        name = ?, email = ?, birth_date = ?, gender = ?
+        name = ?, email = ?, birth_date = ?, gender = ?${addressUpdate}
         WHERE phone = ?
         `;
 
-    await conn.query(sql, [name, email, birthDate, gender, phone]);
+    await conn.query(sql, params);
     return;
   } catch (error) {
     console.error(error);

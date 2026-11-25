@@ -50,6 +50,7 @@ CREATE TABLE `customers` (
   `phone` varchar(20) NOT NULL,
   `name` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
   `birth_date` date DEFAULT NULL,
   `gender` enum('male','female','other') DEFAULT NULL,
   `is_member` tinyint(1) DEFAULT '0',

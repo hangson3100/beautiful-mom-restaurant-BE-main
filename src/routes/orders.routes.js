@@ -48,7 +48,6 @@ router.post(
   authorize([
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
   ]),
   updateKitchenOrderItemStatus
 );
@@ -59,7 +58,6 @@ router.post(
   authorize([
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
   ]),
   cancelKitchenOrder
 );
@@ -70,7 +68,6 @@ router.post(
   authorize([
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
   ]),
   completeKitchenOrder
 );
@@ -93,7 +90,6 @@ router.post(
   authorize([
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
   ]),
   payAndCompleteKitchenOrder
 );

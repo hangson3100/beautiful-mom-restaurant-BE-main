@@ -8,6 +8,7 @@ exports.addCustomer = async (req, res) => {
         const birthDate = req.body.birthDate;
         const gender = req.body.gender;
         const isMember = req.body.isMember;
+        const address = req.body.address || null;
 
         if(!(phone && name)) {
             return res.status(400).json({
@@ -25,7 +26,7 @@ exports.addCustomer = async (req, res) => {
             });
         }
 
-        await addCustomerDB(phone, name, email, birthDate, gender, isMember);
+        await addCustomerDB(phone, name, email, birthDate, gender, isMember, address);
 
         return res.status(200).json({
             success: true,
@@ -65,6 +66,9 @@ exports.updateCustomer = async (req, res) => {
         const email = req.body.email;
         const birthDate = req.body.birthDate;
         const gender = req.body.gender;
+        const address = Object.prototype.hasOwnProperty.call(req.body, "address")
+            ? req.body.address || null
+            : undefined;
 
         if(!(phone && name)) {
             return res.status(400).json({
@@ -73,7 +77,7 @@ exports.updateCustomer = async (req, res) => {
             });
         }
 
-        await updateCustomerDB(phone, name, email, birthDate, gender);
+        await updateCustomerDB(phone, name, email, birthDate, gender, address);
 
         return res.status(200).json({
             success: true,

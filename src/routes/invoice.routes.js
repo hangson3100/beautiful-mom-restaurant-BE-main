@@ -19,21 +19,21 @@ router.get(
   "/search",
   isLoggedIn,
   isAuthenticated,
-  authorize([SCOPES.INVOICES, SCOPES.POS]),
+  authorize([SCOPES.INVOICES]),
   searchInvoices
 );
 router.get(
   "/",
   isLoggedIn,
   isAuthenticated,
-  authorize([SCOPES.INVOICES, SCOPES.POS]),
+  authorize([SCOPES.INVOICES]),
   getInvoices
 );
 router.get(
   "/init",
   isLoggedIn,
   isAuthenticated,
-  authorize([SCOPES.INVOICES, SCOPES.POS]),
+  authorize([SCOPES.INVOICES]),
   getInvoicesInit
 );
 
@@ -41,7 +41,7 @@ router.post(
   "/orders",
   isLoggedIn,
   isAuthenticated,
-  authorize([SCOPES.INVOICES, SCOPES.POS]),
+  authorize([SCOPES.INVOICES]),
   getInvoiceOrders
 );
 
