@@ -23,7 +23,6 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -35,7 +34,6 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -48,7 +46,6 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -60,7 +57,6 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -72,7 +68,6 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -85,7 +80,6 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
@@ -97,7 +91,6 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   authorize([
-    SCOPES.POS,
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
