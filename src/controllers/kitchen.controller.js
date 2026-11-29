@@ -1,4 +1,7 @@
-const { getKitchenOrdersDB, updateOrderItemStatusDB } = require("../services/kitchen.service");
+const {
+  getKitchenOrdersDB,
+  updateOrderItemsStatusByItemIdDB,
+} = require("../services/kitchen.service");
 const { parseOrderAddons } = require("../utils/orderAddons");
 
 exports.getKitchenOrders = async (req, res) => {
@@ -98,18 +101,32 @@ exports.updateKitchenOrderItemStatus = async (req, res) => {
     const orderItemId = req.params.id;
     const { status } = req.body
 
-    if(!status) {
+    if(!['preparing', 'completed'].includes(status)) {
       return res.status(400).json({
         success: false,
         message: "Invalid Request!"
       });
     }
 
-    await updateOrderItemStatusDB(orderItemId, status)
+    const result = await updateOrderItemsStatusByItemIdDB(orderItemId, status);
+    if (!result.found) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy món ăn!",
+      });
+    }
+    if (!result.updated) {
+      return res.status(409).json({
+        success: false,
+        message: "Trạng thái món ăn đã thay đổi. Vui lòng tải lại đơn hàng.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      message: "Đã cập nhật trạng thái món ăn!"
+      message: status === 'preparing'
+        ? "Đã bắt đầu làm tất cả món trong đơn!"
+        : "Đã hoàn thành tất cả món còn lại trong đơn!"
     });
   } catch (error) {
     console.error(error);

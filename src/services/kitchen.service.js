@@ -106,18 +106,41 @@ exports.getKitchenOrdersDB = async () => {
   }
 };
 
-exports.updateOrderItemStatusDB = async (orderItemId, status) => {
+exports.updateOrderItemsStatusByItemIdDB = async (orderItemId, status) => {
   const conn = await getMySqlPromiseConnection();
   try {
-    const sql = `
-    UPDATE order_items SET
-    status = ?
-    WHERE id = ?;
-    `;
+    await conn.beginTransaction();
+    const [orderItems] = await conn.query(
+      `SELECT order_id, status FROM order_items WHERE id = ? FOR UPDATE`,
+      [orderItemId]
+    );
 
-    await conn.query(sql, [status, orderItemId]);
-    return;
+    if (orderItems.length === 0) {
+      await conn.rollback();
+      return { found: false };
+    }
+
+    const currentStatus = orderItems[0].status;
+    const canTransition =
+      status === 'preparing'
+        ? ['created', 'preparing'].includes(currentStatus)
+        : status === 'completed' && currentStatus === 'preparing';
+
+    if (!canTransition) {
+      await conn.rollback();
+      return { found: true, updated: false };
+    }
+
+    await conn.query(
+      `UPDATE order_items
+       SET status = ?
+       WHERE order_id = ? AND status IN ('created', 'preparing')`,
+      [status, orderItems[0].order_id]
+    );
+    await conn.commit();
+    return { found: true, updated: true };
   } catch (error) {
+    await conn.rollback();
     console.error(error);
     throw error;
   } finally {
