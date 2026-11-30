@@ -157,7 +157,6 @@ exports.createQRMenuOrder = async (req, res) => {
     const {
       cart,
       serviceType,
-      tableNumber,
       customerName,
       customerPhone,
       deliveryAddress,
@@ -171,26 +170,31 @@ exports.createQRMenuOrder = async (req, res) => {
       });
     }
 
-    if (!serviceType ||
-      (serviceType === 'DINE_IN' && !tableNumber) ||
-      (serviceType !== 'DINE_IN' && (!customerName || !customerPhone)) ||
-      (serviceType !== 'DINE_IN' && !receiveTime) ||
+    if (serviceType === 'DINE_IN') {
+      return res.status(400).json({
+        success: false,
+        message: 'Đặt ăn tại quán không được hỗ trợ trên menu online.',
+      });
+    }
+
+    if (!['DELIVERY', 'PICKUP'].includes(serviceType) ||
+      !customerName ||
+      !customerPhone ||
+      !receiveTime ||
       (serviceType === 'DELIVERY' && !deliveryAddress)) {
       return res.status(400).json({ success: false, message: 'Vui lòng điền đủ thông tin nhận món!' });
     }
 
-    if (serviceType !== 'DINE_IN') {
-      const activeSlots = await getActiveDeliveryTimeSlots();
-      const selectedSlot = activeSlots.find((slot) => slot.title === receiveTime);
-      const cutoffMinutes = parseTimeToMinutes(selectedSlot?.cutoff_time);
+    const activeSlots = await getActiveDeliveryTimeSlots();
+    const selectedSlot = activeSlots.find((slot) => slot.title === receiveTime);
+    const cutoffMinutes = parseTimeToMinutes(selectedSlot?.cutoff_time);
 
-      if (!selectedSlot || cutoffMinutes === null) {
-        return res.status(400).json({ success: false, message: 'Khung giờ nhận không hợp lệ hoặc đã bị tắt.' });
-      }
+    if (!selectedSlot || cutoffMinutes === null) {
+      return res.status(400).json({ success: false, message: 'Khung giờ nhận không hợp lệ hoặc đã bị tắt.' });
+    }
 
-      if (getVietnamCurrentMinutes() >= cutoffMinutes) {
-        return res.status(400).json({ success: false, message: 'Khung giờ nhận này đã quá giờ chốt đơn. Vui lòng chọn khung giờ khác.' });
-      }
+    if (getVietnamCurrentMinutes() >= cutoffMinutes) {
+      return res.status(400).json({ success: false, message: 'Khung giờ nhận này đã quá giờ chốt đơn. Vui lòng chọn khung giờ khác.' });
     }
 
     const validationConnection = await getMySqlPromiseConnection();
@@ -201,28 +205,25 @@ exports.createQRMenuOrder = async (req, res) => {
       validationConnection.release();
     }
 
-    if (serviceType !== 'DINE_IN') {
-      const existingCustomer = await searchCustomerDB(customerPhone);
-      const matchedCustomer = existingCustomer.find(
-        (customer) => customer.phone === customerPhone
+    const existingCustomer = await searchCustomerDB(customerPhone);
+    const matchedCustomer = existingCustomer.find(
+      (customer) => customer.phone === customerPhone
+    );
+    if (!matchedCustomer) {
+      await addCustomerDB(
+        customerPhone,
+        customerName,
+        null,
+        null,
+        null,
+        0,
+        deliveryAddress
       );
-      if (!matchedCustomer) {
-        await addCustomerDB(
-          customerPhone,
-          customerName,
-          null,
-          null,
-          null,
-          0,
-          deliveryAddress
-        );
-      } else if (deliveryAddress) {
-        await updateCustomerAddressDB(customerPhone, deliveryAddress);
-      }
+    } else if (deliveryAddress) {
+      await updateCustomerAddressDB(customerPhone, deliveryAddress);
     }
 
     const deliveryTypes = {
-      DINE_IN: 'dùng tại bàn',
       DELIVERY: 'giao hàng',
       PICKUP: 'tự mang đi',
     };
@@ -235,9 +236,9 @@ exports.createQRMenuOrder = async (req, res) => {
     const result = await createOrderDB(
       orderCart,
       deliveryTypes[serviceType],
-      serviceType === 'DINE_IN' ? 'WALKIN' : 'CUSTOMER',
-      customerPhone || null,
-      serviceType === 'DINE_IN' ? tableNumber : null,
+      'CUSTOMER',
+      customerPhone,
+      null,
       'Đợi thanh toán',
       null,
       receiveTime
@@ -248,7 +249,7 @@ exports.createQRMenuOrder = async (req, res) => {
     sendTelegramNotification(
       cart,
       deliveryTypes[serviceType],
-      serviceType === 'DINE_IN' ? tableNumber : null,
+      null,
       req.body
     );// Gọi hàm gửi tin nhắn Telegram
 
